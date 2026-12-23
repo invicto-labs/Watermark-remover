@@ -43,7 +43,7 @@ from clearpage.presets import henry_red
 from clearpage.presets import dekalb_outline
 from clearpage.presets import diagonal_not_valid
 from clearpage.presets import lake_outline
-from clearpage.presets import mahoning_outline
+from clearpage.presets import mahoning_outline, recorder_scans
 from clearpage.presets import cole_preview
 from clearpage.presets import not_valid
 from clearpage.presets import preble_scans
@@ -65,6 +65,7 @@ LOCK = threading.RLock()
 JOBS = {}
 NATIVE_OUTLINE = {method: module for module in (screened_scans, kane_outline, licensed_diagonal, hocking_outline, union_parish, henry_red, lake_outline, mahoning_outline, not_valid, dekalb_outline, cole_preview, diagonal_not_valid)
                   for method in module.METHODS}
+NATIVE_OUTLINE.update(recorder_scans.PROFILES)
 SERVER = None
 HOST = None
 app = Flask(__name__, static_folder=None)
@@ -200,6 +201,7 @@ def home():
 @app.get('/static/<name>')
 def static(name):
     if name not in ('ui.js', 'ui.css', 'favicon.svg', 'app.js', 'style.css', 'repair.js', 'workspace.js', 'objects.js', 'sections.js', 'simple.css', 'simple.js',
+                    *(f'type-recorder-{method}.svg' for method in recorder_scans.METHODS),
                     'type-dotted-document.webp', 'type-dotted-map.webp', 'type-unofficial-copy.webp', 'type-mahoning-outline.webp',
                     'type-overlay.webp', 'type-huntington.webp', 'type-repeated-diagonal.webp', 'type-polarity.svg',
                     'type-preble.webp', 'type-not-valid.svg', 'type-red-copy.svg', 'type-flat-gray.svg', 'type-repeated-copy.svg', 'type-nassau.svg', 'type-screened-unofficial.svg', 'type-kane-outline.svg', 'type-licensed-diagonal.svg', 'type-hocking-outline.svg', 'type-union-parish.webp', 'type-henry-red.webp', 'type-lake-outline.webp', 'type-dekalb-outline.webp', 'type-cole-preview.webp', 'type-diagonal-not-valid.webp'):

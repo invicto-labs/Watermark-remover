@@ -12,7 +12,8 @@ const backend = spawn(python, ['scripts/dev_backend.py'], {
 });
 let server;
 let stopping = false;
-const sessionFile = path.join(root, '.clearpage-dev.json');
+const port = Number(process.env.CLEARPAGE_DEV_PORT || 5173);
+const sessionFile = path.join(root, port === 5173 ? '.clearpage-dev.json' : `.clearpage-dev-${port}.json`);
 
 async function stop(code = 0) {
   if (stopping) return;
@@ -42,7 +43,7 @@ try {
   const { createServer } = await import('vite');
   server = await createServer();
   await server.listen();
-  const url = 'http://127.0.0.1:5173/';
+  const url = `http://127.0.0.1:${port}/`;
   await writeFile(sessionFile, JSON.stringify({ url, backend: session.backend, pid: process.pid, backendPid: backend.pid }, null, 2));
   console.log('\nClearPage development server — React Fast Refresh and Tailwind hot reload.');
   console.log(`Open ClearPage: ${url}`);

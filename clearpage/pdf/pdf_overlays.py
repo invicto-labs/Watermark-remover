@@ -173,6 +173,66 @@ def apdf_ranges(ops, resources):
     return [] if level else ranges
 
 
+def recorder_ranges(ops, resources):
+    """Match a self-contained Calibri suffix or the green recorder path.
+
+    Keep the book/page header, OCR and original image operations. The green
+    path sits inside the same save/restore pair as the scan, so only remove
+    its path geometry and paint, leaving graphics state balanced.
+    """
+    resources = resolved(resources)
+    objects = resolved(resources.get('/XObject', {}))
+    states = resolved(resources.get('/ExtGState', {}))
+    if not any(op == b'Do' and args and resolved(objects.get(args[0], {})).get('/Subtype') == '/Image'
+               for args, op in ops):
+        return []
+    tail = ops[-10:]
+    if [op for _, op in tail] == [b'q', b'gs', b'BT', b'rg', b'Tf', b'Tm', b'Tj', b'Tm', b'ET', b'Q']:
+        try:
+            state = resolved(states[tail[1][0][0]])
+            name, size = tail[4][0]
+            font = resolved(resolved(resources['/Font'])[name])
+            a, b, c, d, _, _ = map(float, tail[5][0])
+            if (tail[6][0] == ['UNOFFICIAL'] and 110 <= float(size) <= 200
+                    and font.get('/BaseFont') == '/Calibri-Bold'
+                    and font.get('/Encoding') == '/WinAnsiEncoding'
+                    and abs(float(state['/ca'])-.35) < .001
+                    and len(tail[3][0]) == 3 and all(abs(float(v)-.25098) < .0001 for v in tail[3][0])
+                    and .49 < a < .64 and .77 < b < .88 and abs(a-d) < .001
+                    and abs(c+b) < .001 and abs(a*a+b*b-1) < .001
+                    and tail[7][0] == [1, 0, 0, 1, 0, 0]):
+                return [(len(ops)-10, len(ops), 'Diagonal UNOFFICIAL text')]
+        except (KeyError, IndexError, ValueError, TypeError, AttributeError):
+            return []
+    if [op for _, op in ops[:8]] != [b'q', b'q', b'rg', b'gs', b'q', b'cm', b'Do', b'Q']:
+        return []
+    if ops[6][0] != ['/I0'] or ops[3][0] != ['/GS0']:
+        return []
+    stroke = resolved(states.get('/GS1', {}))
+    fill = resolved(states.get('/GS2', {}))
+    if (abs(float(stroke.get('/CA', 1))-.392157) > .00001
+            or abs(float(fill.get('/ca', 1))-.392157) > .00001):
+        return []
+    for start, (args, op) in enumerate(ops[8:80], 8):
+        if op != b'm':
+            continue
+        colors = [(tuple(map(float, a)), o) for a, o in ops[8:start] if o in (b'RG', b'rg')]
+        names = [a for a, o in ops[8:start] if o == b'gs']
+        if (colors != [((0, .502, 0), b'RG'), ((0, .502, 0), b'rg')]
+                or names != [['/GS1'], ['/GS2']]):
+            return []
+        for end in range(start, len(ops)):
+            if ops[end][1] not in (b'm', b'l', b'c', b'h', b'v', b'y'):
+                break
+        path = ops[start:end]
+        if (len(path) >= 100 and path[-1][1] == b'h'
+                and [o for _, o in ops[end:end+5]] == [b'B*', b'q', b'Q', b'Q', b'Q']
+                and any(o == b'm' and list(map(float, a)) == [-242.5469, 38.1875] for a, o in path)):
+            return [(start, end+1, 'Green recorder vector stamp')]
+        break
+    return []
+
+
 def unofficial_text_ranges(ops, resources):
     """Verified Harrison scan/map suffix: remove the overlay, never scan pixels.
 
@@ -293,7 +353,8 @@ def rewrite_node(node, resources, owner, writer=None, depth=0, ancestors=()):
     ops = stream.operations
     cook = cook_ranges(ops, resources)
     apdf = apdf_ranges(ops, resources)
-    unofficial = unofficial_text_ranges(ops, resources) + lettered_unofficial_ranges(ops, resources)
+    unofficial = (unofficial_text_ranges(ops, resources) + lettered_unofficial_ranges(ops, resources)
+                  + recorder_ranges(ops, resources))
     ranges = cook + apdf + unofficial
     remove = {i for start, end, _ in ranges for i in range(start, end)}
     labels = ['Cook County'] * len(cook) + [label for _, _, label in apdf + unofficial]

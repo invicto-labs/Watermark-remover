@@ -58,6 +58,36 @@ do not change the PDF or select a cleanup automatically. **All cleanup types**
 keeps every preset available and opens when no clear match is found. Sampled
 pages may not represent the entire file; review other page types before export.
 
+To run a second development session, set `$env:CLEARPAGE_DEV_PORT = '5174'`
+before `npm run dev`. The launcher prints the URL and writes a separate session
+file for that port. The default remains 5173.
+
+## Recorder watermark types
+
+Choose the example matching the lettering and position. Each type below works
+locally on supported native scans. Check the preview around thin print,
+handwriting, seals and barcodes. Where the stamp covered ink, recovery is
+approximate. The source and unchecked pages remain unchanged.
+
+| Cleanup type | What to look for |
+| --- | --- |
+| Essex | Rising, screened “Not Certified Copy” on letter and legal pages |
+| Rensselaer | Two gray “Unofficial Copy” impressions crossing the page |
+| Small diagonal COPY | A single dotted word left of center |
+| Upper diagonal UNOFFICIAL COPY | A short rising imprint on the top half of deeds and maps |
+| Marion | Descending uppercase outlines, including scans split into strips |
+| Somerset | Oversized mixed-case outlines on tiled assignment pages |
+| Grayson County Clerk | Diagonal text repeated over a patterned gray field with separate black ink |
+| Horizontal NOT VALID PDF | A pale line across the center of a certificate |
+| Bergen | A descending dotted line on tiled recorder scans |
+
+For mixed search packages, the **PDF overlays** option handles separate red
+UNOFFICIAL COPY headers, gray UNOFFICIAL text and the supported green vector
+stamp. Use **Bergen** on the dotted scan pages. The **Cole County** option
+also recognizes compact crossed-preview scans. When a detector cannot verify
+the expected pattern, it leaves that page unchanged. Removing a mark does not
+make a copy official or certified.
+
 ## Lossless PDF compression
 
 After uploading a PDF, choose **Compress PDF** in the top bar. Compression targets

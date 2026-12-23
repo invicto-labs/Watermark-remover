@@ -7,6 +7,7 @@ __pycache__/
 node_modules/
 .vercel/
 .clearpage-dev.json
+.clearpage-dev-*.json
 build/
 dist/
 release-assets/
@@ -43,6 +44,7 @@ models/
 !assets/preble-unofficial.npz
 !assets/preble-resampled.npz
 !assets/lake-outline.npz
+!assets/recorder-stamps.npz
 !assets/not-valid.npz
 !assets/cumberland-red.npz
 !assets/screened-unofficial.npz

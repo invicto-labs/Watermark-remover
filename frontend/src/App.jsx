@@ -12,6 +12,15 @@ import CleanupSuggestions from './CleanupSuggestions';
 import CompressionDialog from './CompressionDialog';
 
 const presets = [
+  { id: 'essex_copy', title: 'Essex · Not Certified Copy', description: 'Fine dots spell “Not Certified Copy” diagonally upward through the center. Check small lettering where the dots meet ink.', image: 'recorder-essex_copy', tag: 'Recorder scans' },
+  { id: 'rensselaer_copy', title: 'Rensselaer · repeated Unofficial Copy', description: 'Two gray “Unofficial Copy” marks rise across the scan, often cut off at the upper right. Review seals and signatures.', image: 'recorder-rensselaer_copy', tag: 'Recorder scans' },
+  { id: 'small_copy', title: 'Small diagonal COPY', description: 'A single screened “COPY” appears left of center on an otherwise black-and-white page.', image: 'recorder-small_copy', tag: 'Recorder scans' },
+  { id: 'upper_copy', title: 'Upper diagonal UNOFFICIAL COPY', description: 'A fine dotted imprint rises across the upper part of a deed or survey. Review fine lines on maps.', image: 'recorder-upper_copy', tag: 'Recorder scans' },
+  { id: 'marion_outline', title: 'Marion · outlined UNOFFICIAL COPY', description: 'Thin capital outlines run down from the upper left. Supports single-image and tiled scans.', image: 'recorder-marion_outline', tag: 'Recorder scans' },
+  { id: 'somerset_outline', title: 'Somerset · outlined Unofficial Copy', description: 'Large mixed-case hollow letters run from the top left to the bottom right on a scan.', image: 'recorder-somerset_outline', tag: 'Recorder scans' },
+  { id: 'grayson_clerk', title: 'Grayson County Clerk · tiled background', description: 'Repeated diagonal “Grayson County Clerk” text on a patterned gray background. Converts matching two-tone scans to black and white.', image: 'recorder-grayson_clerk', tag: 'Recorder scans' },
+  { id: 'horizontal_not_valid', title: 'Horizontal NOT VALID PDF', description: 'A single light gray “NOT VALID PDF” line runs across the middle of a certificate. Check faint type at crossings.', image: 'recorder-horizontal_not_valid', tag: 'Recorder scans' },
+  { id: 'bergen_dots', title: 'Bergen · diagonal dotted lettering', description: 'Tiny dots form a long descending line across tiled black-and-white scans. Use PDF overlays for separate green stamps.', image: 'recorder-bergen_dots', tag: 'Recorder scans' },
   { id: 'mahoning_outline', title: 'Mahoning County · paired UNOFFICIAL COPY', description: 'Choose this for two thin UNOFFICIAL COPY outlines rising from left to right across the upper half of a black-and-white scan.', image: 'mahoning-outline', tag: 'County scans' },
   { id: 'not_valid', title: 'NOT VALID · gray diagonal', description: 'Choose this for large gray NOT VALID lettering running diagonally down the scan. Preserves dark and colored ink at the original resolution. Review faint text and crossings before downloading.', image: 'not-valid', tag: 'Scanned documents' },
   { id: 'diagonal_not_valid', title: 'Diagonal NOT VALID', description: 'Choose this for large gray “NOT VALID” lettering running from top left to bottom right. Include two different scans with the same stamp.', image: 'diagonal-not-valid', tag: 'County scans' },
@@ -34,7 +43,7 @@ const presets = [
   { id: 'unofficial_copy', title: 'Unofficial copy', description: 'Choose this for diagonal gray “Unofficial Copy” lettering, including letters made of tiny dots.', image: 'unofficial-copy', tag: 'Scans' },
   { id: 'nassau_unofficial', title: 'Nassau · Unofficial Copy', description: 'Pale diagonal lettering with a repeated square border. Review faint text, signatures and intersections after cleanup.', image: 'nassau', tag: 'County scans' },
   { id: 'preble_unofficial', title: 'Preble County · Unofficial Copy', description: 'Choose this for gray UNOFFICIAL COPY lettering that rises from left to right on a Preble County scan. It may look dotted when you zoom in.', image: 'preble', tag: 'County scans' },
-  { id: 'overlay', title: 'Text & website marks', description: 'Choose this for a separate PDF stamp, such as large gray UNOFFICIAL letters over a scanned recorder page. Also supports Un-Official on maps.', image: 'overlay', tag: 'PDF overlays' },
+  { id: 'overlay', title: 'PDF overlays · text, websites & green stamps', description: 'For separate PDF objects including red UNOFFICIAL COPY headers, gray diagonal UNOFFICIAL text, green recorder stamps and Un-Official on maps.', image: 'overlay', tag: 'PDF overlays' },
   { id: 'preset', title: 'Huntington County', description: 'The county watermark across scanned text.', image: 'huntington', tag: 'County scans' },
   { id: 'huntington_background', title: 'Huntington - step by step', description: 'Refine cleanup, then repair confirmed words.', image: 'huntington', tag: 'Text review' },
   { id: 'repeated_document', title: 'Repeated diagonal', description: 'Clean margins and text gaps. Overlapping ink stays protected.', image: 'repeated-diagonal', tag: 'Scans' },
@@ -93,7 +102,7 @@ function PdfTypeDialog({ item, selected, onSelect, onClose }) {
   useEffect(() => { const previous = document.activeElement; dialogRef.current?.showModal(); return () => previous?.focus(); }, []);
   return <dialog ref={dialogRef} className="pdf-type-dialog" aria-labelledby="pdf-type-title" onCancel={onClose} onClick={event => { if (event.target === event.currentTarget) onClose(); }}><div className="pdf-type-dialog-content">
     <button autoFocus className="icon-button close-help" aria-label="Close PDF type" onClick={onClose}><X size={20} /></button>
-    <div className="pdf-type-example"><img src={`/static/type-${item.image}.${['not-valid','polarity','red-copy','flat-gray','repeated-copy','nassau','screened-unofficial','kane-outline','licensed-diagonal','hocking-outline'].includes(item.image) ? 'svg' : 'webp'}`} alt={`${item.title} example`} /></div>
+    <div className="pdf-type-example"><img src={`/static/type-${item.image}.${item.image.startsWith('recorder-') || ['not-valid','polarity','red-copy','flat-gray','repeated-copy','nassau','screened-unofficial','kane-outline','licensed-diagonal','hocking-outline'].includes(item.image) ? 'svg' : 'webp'}`} alt={`${item.title} example`} /></div>
     <div className="pdf-type-details"><span className="eyebrow">{item.tag}</span><h2 id="pdf-type-title">{item.title}</h2><p>{item.description}</p><Button onClick={() => { onSelect(item.id); onClose(); }}>{selected ? <Check size={17} /> : <ArrowRight size={17} />}{selected ? 'Keep this PDF type' : 'Use this PDF type'}</Button></div>
   </div></dialog>;
 }

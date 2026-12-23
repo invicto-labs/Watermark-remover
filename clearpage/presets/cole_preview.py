@@ -18,7 +18,13 @@ from clearpage.presets.native_scan_profile import image_entry
 METHODS = ('cole_preview',)
 SIZE = (779, 1019)
 JPEG_SIZES = {(681, 898), (681, 899)}
-CACHE = 'cole-preview-v2'
+CACHE = 'cole-preview-v3'
+COMPACT_LABELS = ((4, 6, 95, 48), (5, 502, 89, 547), (614, 758, 766, 791),
+                  (111, 933, 660, 959), (110, 29, 659, 56), (614, 256, 766, 297))
+
+
+def compact(size):
+    return size[0] == 770 and 990 <= size[1] <= 1010
 # Each box is in native scan coordinates, exclusive at right and bottom.
 LABELS = ((6,10,98,48), (7,520,92,558), (109,30,671,59),
           (109,957,669,983), (620,267,774,303), (620,776,774,811))
@@ -37,8 +43,15 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=6)
 def stamp(size=SIZE):
+    if compact(size):
+        with np.load(RESOURCE_ROOT / 'assets/recorder-stamps.npz', allow_pickle=False) as data:
+            if size[1] in (994, 995):
+                return data[f'cole{size[1]}']
+            # Adjust the height between the two diagonal endpoints.
+            paper = data['cole994']
+            return cv2.resize(paper, size, interpolation=cv2.INTER_LINEAR)
     filename = 'cole-preview.png' if size == SIZE else f'cole-preview-{size[1]}.png'
     with Image.open(RESOURCE_ROOT / 'assets' / filename) as img:
         return np.array(img.convert('L'))
@@ -46,6 +59,20 @@ def stamp(size=SIZE):
 
 def matches(gray):
     size = gray.shape[::-1]
+    if compact(size):
+        paper = stamp(size)
+        for box in COMPACT_LABELS:
+            ink = crop(paper, box) < 160
+            sample = crop(gray, box)
+            if (not ink.any() or (sample[ink] < 200).mean() < .68
+                    or (sample[~ink] > 210).mean() < .35):
+                return False
+        for x, y in ((130, 170), (628, 170), (243, 690), (515, 690)):
+            box = (x-34, y-34, x+34, y+34)
+            line = crop(paper, box) < 170
+            if not line.any() or (crop(gray, box)[line] < 219).mean() < .70:
+                return False
+        return True
     if size in JPEG_SIZES:
         paper = stamp(size)
         for box in JPEG_LABELS + JPEG_DIAGONALS:
@@ -79,7 +106,10 @@ def matches(gray):
 
 def scan(page):
     found = image_entry(page, 8, {'/DeviceGray'}, {'/FlateDecode'},
-                        lambda w,h: (w,h) == SIZE)
+                        lambda w,h: (w,h) == SIZE or compact((w,h)))
+    if found is None:
+        found = image_entry(page, 8, {'/DeviceRGB', '/DeviceGray'}, {'/FlateDecode', '/DCTDecode'},
+                            lambda w, h: compact((w, h)), allow_opaque_mask=True)
     if found is None:
         found = image_entry(page, 8, {'/DeviceRGB', '/DeviceGray'}, {'/DCTDecode'},
                             lambda w, h: (w, h) in JPEG_SIZES, allow_opaque_mask=True)
@@ -111,7 +141,7 @@ def display_image(source, index):
         if obj.get('/Subtype') != '/Image':
             return None
         size = int(obj.Width), int(obj.Height)
-        if size != SIZE and size not in JPEG_SIZES:
+        if size != SIZE and size not in JPEG_SIZES and not compact(size):
             return None
         left, bottom, right, top = map(float, page.cropbox)
         width, height = right - left, top - bottom

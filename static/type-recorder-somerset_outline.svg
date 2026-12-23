@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <defs>
+    <clipPath id="paper"><rect x="114" y="18" width="412" height="384" rx="4"/></clipPath>
+  </defs>
+  <rect width="640" height="420" fill="#f2f0eb"/>
+  <rect x="114" y="18" width="412" height="384" rx="4" fill="white" stroke="#d2d0ca"/>
+  <path d="M158 56h146" stroke="#475565" stroke-width="8"/>
+  <g stroke="#bdc5cd" stroke-width="3">
+    <path d="M158 90h280"/>
+    <path d="M158 112h308"/>
+    <path d="M158 134h323"/>
+    <path d="M158 156h190"/>
+    <path d="M158 178h280"/>
+    <path d="M158 200h308"/>
+    <path d="M158 222h323"/>
+    <path d="M158 244h190"/>
+    <path d="M158 266h280"/>
+    <path d="M158 288h308"/>
+    <path d="M158 310h323"/>
+    <path d="M158 332h190"/>
+  </g>
+  <g clip-path="url(#paper)">
+  <g transform="translate(320 210) rotate(40)" font-family="Arial, sans-serif" text-anchor="middle"
+     font-weight="700" font-size="49" fill="none" stroke="#526070" stroke-width="1.7">
+    <text>Unofficial Copy</text>
+  </g>
+  </g>
+</svg>

@@ -3,7 +3,8 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 const backend = process.env.CLEARPAGE_DEV_BACKEND || 'http://127.0.0.1:5055';
-const frontend = 'http://127.0.0.1:5173';
+const port = Number(process.env.CLEARPAGE_DEV_PORT || 5173);
+const frontend = `http://127.0.0.1:${port}`;
 function backendProxy() {
   return {
     target: backend,
@@ -23,7 +24,7 @@ export default defineConfig(({ command, isPreview }) => ({
   plugins: [react(), tailwindcss()],
   server: {
     host: '127.0.0.1',
-    port: 5173,
+    port,
     strictPort: true,
     proxy: {
       '/api': backendProxy(),

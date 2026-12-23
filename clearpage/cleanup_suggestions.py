@@ -20,7 +20,7 @@ from clearpage.presets import henry_red
 from clearpage.presets import dekalb_outline
 from clearpage.presets import diagonal_not_valid
 from clearpage.presets import lake_outline
-from clearpage.presets import mahoning_outline
+from clearpage.presets import mahoning_outline, recorder_scans
 from clearpage.presets import cole_preview
 from clearpage.presets import not_valid
 from clearpage.presets import preble_resampled
@@ -28,6 +28,15 @@ from clearpage.presets import search_package_dots
 from clearpage.pdf import page_polarity
 
 REASONS = {
+    'essex_copy': 'Fine dots spell "Not Certified Copy" diagonally upward through the center.',
+    'rensselaer_copy': 'Two gray "Unofficial Copy" marks rise across the scan, often cut off at the upper right.',
+    'small_copy': 'A single screened "COPY" appears left of center on an otherwise black-and-white page.',
+    'upper_copy': 'A fine dotted imprint rises across the upper part of a deed or survey.',
+    'marion_outline': 'Thin capital outlines run down from the upper left.',
+    'somerset_outline': 'Large mixed-case hollow letters run from the top left to the bottom right on a scan.',
+    'grayson_clerk': 'Repeated diagonal "Grayson County Clerk" text on a patterned gray background.',
+    'horizontal_not_valid': 'A single light gray "NOT VALID PDF" line runs across the middle of a certificate.',
+    'bergen_dots': 'Tiny dots form a long descending line across tiled black-and-white scans.',
     'mahoning_outline': 'The rising UNOFFICIAL COPY outlines match the Mahoning County scan pattern.',
     'not_valid': 'Large gray diagonal NOT VALID lettering matches this scan. Dark ink is preserved; review faint text and crossings.',
     'diagonal_not_valid': 'The same gray NOT VALID lettering appears diagonally on two scanned pages.',
@@ -68,6 +77,10 @@ def suggest(source, count, overlays, image_for, assets):
             page = reader.pages[index]
             if overlays[index].get('overlays'):
                 add('overlay', index)
+            recorder = recorder_scans.suggested(source, index)
+            if recorder:
+                add(recorder, index)
+                continue
             if mahoning_outline.suggested(source, index):
                 add('mahoning_outline', index)
                 continue
